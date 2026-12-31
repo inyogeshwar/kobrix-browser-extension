@@ -131,7 +131,7 @@ server.on("upgrade", (req, socket) => {
   if (!key) return socket.destroy();
   const accept = crypto
     .createHash("sha1")
-    .update(key + "258EAFA5-E914-47DA-95C5-AB0DC85B11AB")
+    .update(key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11")
     .digest("base64");
   socket.write(
     "HTTP/1.1 101 Switching Protocols\r\n" +
