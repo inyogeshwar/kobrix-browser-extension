@@ -149,6 +149,10 @@ server.on("upgrade", (req, socket) => {
     for (const raw of messages) {
       try {
         const msg = JSON.parse(raw);
+        if (msg.type === "ping") {
+          sendWsText(socket, JSON.stringify({ type: "pong" }));
+          continue;
+        }
         if (msg.id && pending.has(msg.id)) {
           const cb = pending.get(msg.id);
           pending.delete(msg.id);
