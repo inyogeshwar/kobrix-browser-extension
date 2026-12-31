@@ -42,31 +42,35 @@ function decodeWsFrames(chunk) {
   const messages = [];
   let offset = 0;
   while (offset + 2 <= chunk.length) {
+    const startOffset = offset;
     const opcode = chunk[offset] & 0x0f;
     const masked = (chunk[offset + 1] & 0x80) !== 0;
     let len = chunk[offset + 1] & 0x7f;
     offset += 2;
     if (len === 126) {
-      if (offset + 2 > chunk.length) break;
+      if (offset + 2 > chunk.length) { offset = startOffset; break; }
       len = chunk.readUInt16BE(offset);
       offset += 2;
     } else if (len === 127) {
-      if (offset + 8 > chunk.length) break;
+      if (offset + 8 > chunk.length) { offset = startOffset; break; }
       len = Number(chunk.readBigUInt64BE(offset));
       offset += 8;
     }
     const mask = masked ? chunk.subarray(offset, offset + 4) : null;
-    if (masked) offset += 4;
-    if (offset + len > chunk.length) break;
+    if (masked) {
+      if (offset + 4 > chunk.length) { offset = startOffset; break; }
+      offset += 4;
+    }
+    if (offset + len > chunk.length) { offset = startOffset; break; }
     const data = Buffer.from(chunk.subarray(offset, offset + len));
     offset += len;
     if (masked && mask) {
       for (let i = 0; i < data.length; i++) data[i] ^= mask[i % 4];
     }
-    if (opcode === 0x8) return { close: true, messages };
+    if (opcode === 0x8) return { close: true, messages, remaining: Buffer.alloc(0) };
     if (opcode === 0x1) messages.push(data.toString("utf8"));
   }
-  return { close: false, messages };
+  return { close: false, messages, remaining: chunk.subarray(offset) };
 }
 
 function jsonRes(res, code, obj) {
@@ -143,8 +147,11 @@ server.on("upgrade", (req, socket) => {
   wsSocket = socket;
   console.log("[Kobrix Bridge] Browser extension connected.");
 
+  let wsBuf = Buffer.alloc(0);
   socket.on("data", (buf) => {
-    const { close, messages } = decodeWsFrames(buf);
+    wsBuf = Buffer.concat([wsBuf, buf]);
+    const { close, messages, remaining } = decodeWsFrames(wsBuf);
+    wsBuf = remaining;
     if (close) return socket.destroy();
     for (const raw of messages) {
       try {
