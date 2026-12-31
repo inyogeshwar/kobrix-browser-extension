@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Kobrix Browser Bridge</title>
+  <style>
+    body { font-family: system-ui, sans-serif; width: 260px; padding: 14px; margin: 0; background: #101218; color: #f4f4f6; }
+    h3 { margin: 0 0 6px; font-size: 15px; }
+    .status { font-size: 12px; color: #a1a1aa; margin-bottom: 10px; }
+    input { width: 100%; box-sizing: border-box; padding: 7px 9px; border-radius: 8px; border: 1px solid #2a2e3c; background: #161820; color: #fff; font-size: 12px; margin-bottom: 10px; }
+    button { width: 100%; padding: 8px; border-radius: 8px; border: 0; background: #fb4d6d; color: #fff; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #2a2e3c; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <h3>Kobrix Browser Bridge</h3>
+  <div class="status" id="status">Status: disconnected</div>
+  <input id="bridgeUrl" type="text" placeholder="ws://127.0.0.1:4097/browser">
+  <button id="connectBtn">Connect to PC Bridge</button>
+  <button id="disconnectBtn" class="secondary">Disconnect</button>
+  <script src="popup.js"></script>
+</body>
+</html>
