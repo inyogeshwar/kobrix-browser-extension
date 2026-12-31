@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
   "name": "Kobrix Browser Bridge",
-  "version": "1.0.0",
-  "description": "Connect Chrome, Edge, or Brave on PC to your Kobrix Code agent for live browsing, reading, and testing.",
+  "version": "1.1.0",
+  "description": "Connect Chrome, Edge, or Brave on PC to your Kobrix Code agent for live browsing, reading, clicking, typing, scrolling, and screenshots.",
   "permissions": ["activeTab", "scripting", "storage", "tabs"],
-  "host_permissions": ["http://127.0.0.1/*", "http://localhost/*"],
+  "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "background.js"
   },
